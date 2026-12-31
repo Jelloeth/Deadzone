@@ -1,0 +1,102 @@
+// Branch -> [id, label, field effect, ranks, tier, modifiers, prerequisites, exclusions]
+const paths = {
+ Ballistics:[
+ ['powder','Hot Load','Hit 16% harder.',4,0,{damage:.16}],
+ ['jacketed','Tungsten Jacket','Defeat 4 armor and add 8% range.',3,0,{ap:4,range:.08}],
+ ['through','Through Line','Pass through another target.',3,1,{pierce:1}],
+ ['sabot','Discarding Sabot','Add 35% damage after each target pierced.',2,2,{ramp:.35},['through']],
+ ['bank','Bank Shot','Redirect one hit toward a nearby enemy.',2,2,{ricochet:1},['jacketed']],
+ ['duplex','Duplex Cartridge','One extra projectile at the cost of 18% damage.',1,3,{pellets:1,damage:-.18},['powder'],['sabot']],
+ ['cascade','Runaway Cascade','Two redirects and 25% damage growth per hit.',1,5,{ricochet:2,ramp:.25},['bank','sabot']]],
+ Precision:[
+ ['zero','Range Zero','Improve aim by 24% and extend reach 12%.',3,0,{accuracy:.24,range:.12}],
+ ['pulseRead','Pulse Read','Gain 10 percentage points of critical chance.',4,0,{crit:.1}],
+ ['ridge','Ridgeline','Add 38% damage past 30 m.',3,1,{far:.38},[],['inDoor']],
+ ['hold','Breath Hold','Deal 42% more while stationary.',2,1,{still:.42}],
+ ['rupture','Organ Failure','Add 70 percentage points to critical damage.',3,2,{critDamage:.7},['pulseRead']],
+ ['finish','Dead Letter','Bullet hits finish non-bosses under 16% HP.',2,3,{execute:.16},['zero']],
+ ['hunter','Officer Hunter','Double damage bonus against elites and bosses (+100%). Add 16% crit.',1,4,{elite:1,crit:.16},['ridge','rupture']]],
+ 'Close quarters':[
+ ['inDoor','Room Entry','Add 40% damage within 15.5 m.',3,0,{close:.4},[],['ridge']],
+ ['shove','Crowd Shove','Increase knockback by 55%.',3,0,{knock:.55}],
+ ['razorEdge','Razor Cuts','Shots have a 25% chance to cause bleeding.',3,1,{bleed:.25}],
+ ['barbs','Spiked Panels','Melee assailants take 20 damage.',3,1,{thorns:20}],
+ ['rushDose','Adrenal Surge','Gain speed for 2 seconds after a critical hit.',2,2,{haste:2},['inDoor']],
+ ['fan','Door Fan','One extra projectile, 10% less reach.',2,3,{pellets:1,range:-.1},['shove']],
+ ['grinder','Meat Grinder','Emit 35 damage per second and retaliate for another 30.',1,4,{aura:35,thorns:30},['barbs','razorEdge']]],
+ Suppression:[
+ ['cycle','Cycle Assist','Fire 18% faster.',4,0,{rate:.18}],
+ ['links','Linked Feed','Expand magazine capacity by 32%.',3,0,{mag:.32}],
+ ['stripFast','Strip Reload','Add 25% reload speed.',4,0,{reload:.25}],
+ ['burstControl','Ratchet Trigger','Spend one extra round per trigger pull.',2,2,{burst:1},['cycle'],['reserve']],
+ ['reserve','Last Resort','An empty reload fires three free sidearm shots.',3,1,{quickdraw:3},[],['burstControl']],
+ ['braced','Emplaced Fire','Gain 38% stationary damage and 24% accuracy.',2,2,{still:.38,accuracy:.24},['links']],
+ ['stormFeed','Belt Storm','Add a full magazine of capacity and 48% fire rate.',1,4,{mag:1,rate:.48},['braced','cycle']]],
+ Explosives:[
+ ['funnel','Blast Funnel','Expand weapon blast radius by 25%.',3,0,{blast:.25}],
+ ['scorch','Phosphor','Shots have a 22% chance to ignite.',3,0,{burn:.22}],
+ ['shrapnel','Split Shell','Explosive weapon kills throw four fragments.',2,1,{frag:4},['funnel']],
+ ['breachLine','Breach Line','Add 30% damage against elites and 3 armor penetration.',3,1,{elite:.3,ap:3}],
+ ['reloadWave','Pressure Vent','Reloading releases a 26 damage shockwave.',3,1,{wave:26}],
+ ['blastDoor','Blast Door','Add 50 reload damage and 20% faster reloads.',2,3,{wave:50,reload:.2},['reloadWave']],
+ ['sunburst','Sunburst','Add eight fragments and 50% blast radius.',1,4,{frag:8,blast:.5},['shrapnel','scorch']]],
+ Mobility:[
+ ['stride','Long Stride','Move 9% faster.',4,0,{speed:.09}],
+ ['lungs','Second Wind','Gain 28% stamina.',3,0,{stamina:.28}],
+ ['startLine','Flying Start','Add 16% sprint speed.',3,1,{sprint:.16}],
+ ['swerve','Swerve','Dodge 7% more incoming hits.',3,1,{dodge:.07}],
+ ['runoff','Runoff','Sprint to leave a toxic trail for 21 damage.',3,2,{trail:21},['lungs']],
+ ['cutaway','Cutaway','Trade 8 max HP for 16% speed and 8% dodge.',1,2,{hp:-8,speed:.16,dodge:.08},['stride'],['fort']],
+ ['slipstream','Slipstream','Crit speed lasts 4 seconds. Add 42 trail damage.',1,4,{haste:4,trail:42},['runoff','startLine']]],
+ 'Field medicine':[
+ ['plasma','Plasma Reserve','Gain 20 health and raise the maximum by 20.',4,0,{hp:20}],
+ ['dressing','Clean Dressings','Recover 30% more health from healing.',3,0,{heal:.3}],
+ ['sutureLine','Self Suture','Recover 0.55 HP per second.',3,1,{regen:.55}],
+ ['stow','Spare Dressings','Opening a cache restores 7 HP.',3,1,{scavenge:7}],
+ ['buffer','Buffer Tissue','Convert excess healing into up to 28 protection.',3,2,{shield:28},['dressing']],
+ ['transfusion','Transfusion','Heal for 2% of killing blow damage.',2,3,{leech:.02},['plasma']],
+ ['rescue','Flatline Protocol','Return to the fight after one lethal hit.',1,5,{revive:1},['buffer','sutureLine']]],
+ Scavenging:[
+ ['straps','Extra Straps','Carry 6 more kg and two more stacks.',3,0,{capacity:6,slots:2}],
+ ['antenna','Sweeping Antenna','Increase detection by 12 m.',3,0,{detect:120}],
+ ['lucky','Good Leads','Improve the odds of high-grade salvage.',3,1,{luck:.22}],
+ ['route','Exit Survey','Increase extraction speed by 18%.',3,1,{extract:.18}],
+ ['tagsOut','Marked Targets','Each elite drops 16 extra XP.',3,1,{bounty:16}],
+ ['samples','Sample Log','Add 22% XP and 6 m detection.',2,2,{xp:.22,detect:60},['antenna']],
+ ['priority','Priority Freight','Gain six slots, 10 kg capacity and 35% extraction speed.',1,4,{slots:6,capacity:10,extract:.35},['route','straps']]],
+ Survival:[
+ ['liner','Flak Lining','Reduce incoming impact damage by 1.',4,0,{armor:1}],
+ ['wash','Decontaminant','Gain 16% resistance to hazards.',3,0,{resist:.16}],
+ ['record','Field Notes','Gain 18% more experience.',3,0,{xp:.18}],
+ ['cornered','Cornered','Gain 55% damage below 40% health.',3,1,{low:.55}],
+ ['fort','Fortification','Trade 6% speed for 3 armor and 15 max HP.',2,2,{speed:-.06,armor:3,hp:15},['liner'],['cutaway']],
+ ['triage','Triage','Raise healing by 20% and damage at low HP by 40%.',2,2,{heal:.2,low:.4},['cornered']],
+ ['lastStand','Last Stand','Revive once and gain 40 contact retaliation damage.',1,4,{revive:1,thorns:40},['fort','cornered']]],
+ Engineering:[
+ ['mines','Pressure Switch','Scrap drops plant mines for 40 damage on collection.',3,0,{trap:40}],
+ ['assistant','Observer Drone','Add one autonomous 32 damage shot per second.',3,1,{drone:1}],
+ ['fieldWire','Live Wire','Shots have a 16% chance to stun.',3,1,{shock:.16}],
+ ['capacitor','Charge Dump','Add 20 shockwave damage and 15% reload speed.',2,2,{wave:20,reload:.15},['fieldWire']],
+ ['trip','Trip Circuit','Add 70 mine damage and 8 m detection.',2,2,{trap:70,detect:80},['mines']],
+ ['uplink','Uplink','Drone fires twice more per second. Gain 12% XP.',1,3,{drone:2,xp:.12},['assistant']],
+ ['nestFire','Kill Box','Add 3 drone shots per second and 110 mine damage.',1,4,{drone:3,trap:110},['trip','uplink']]],
+ Anomaly:[
+ ['taint','Tainted Rounds','Shots have a 28% chance to poison.',3,0,{poison:.28}],
+ ['static','Static Skin','Emit 12 damage each second around you.',3,1,{aura:12}],
+ ['sickPower','Fever Pitch','Gain 70% damage above 40 exposure but lose 10% healing.',2,1,{toxic:.7,heal:-.1},[],['purity']],
+ ['purity','Purity','Gain 20% hazard resistance and 0.5 HP per second.',2,2,{resist:.2,regen:.5},[],['sickPower']],
+ ['conduct','Conduction','Shots arc to an extra target and apply shock.',2,2,{chain:1},['static']],
+ ['seep','Seepage','Gain 30 trail damage and 25% high-exposure damage.',2,2,{trail:30,toxic:.25},['taint']],
+ ['stormHeart','Storm Heart','Add two arc jumps and 40 area damage per second.',1,5,{chain:2,aura:40},['conduct','sickPower']]],
+ Tactical:[
+ ['capacitors','Rapid Recharge','Improve utility recharge by 22%.',3,0,{cooldown:.22}],
+ ['offHand','Backup Plan','Add two empty-mag sidearm shots and 10% reload speed.',2,1,{quickdraw:2,reload:.1}],
+ ['decoy','Decoy Kit','Gain 5% dodge and 12% faster extraction.',2,1,{dodge:.05,extract:.12}],
+ ['priorityKill','High Value','Add 35% elite damage and 8 XP per elite.',2,1,{elite:.35,bounty:8}],
+ ['tracker','Kill Tracker','Crit speed lasts another 2 seconds. Gain 8% critical chance.',2,2,{haste:2,crit:.08},['priorityKill']],
+ ['fallback','Fallback','Gain 35 excess healing capacity and 6 HP per cache.',2,2,{shield:35,scavenge:6},['decoy']],
+ ['overwatch','Overwatch','Gain 45% utility recharge and 2 drone shots per second.',1,4,{cooldown:.45,drone:2},['tracker','capacitors']]]
+}
+export const upgrades = Object.entries(paths).flatMap(([branch,rows])=>rows.map(
+ ([id,name,description,max,rarity,mods,requires=[],excludes=[]])=>({id,name,description,branch,max,rarity,mods,requires,excludes})))
+

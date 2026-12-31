@@ -1,0 +1,38 @@
+// id, label, faction, behavior, health, speed px/s, damage, armor, reach px,
+// cooldown s, radius px, color, attack status, unlock minute, immunity, boss pattern
+export const enemies = [
+ ['sick','Feral Shiftman','mutant','rush',32,64,7,0,30,1.35,13,'#aa8067','',0],
+ ['jackal','Wirehound','mutant','pack',26,109,6,0,29,1,11,'#d09863','bleed',1],
+ ['shell','Kilnback','mutant','tank',130,45,14,5,39,2,20,'#82613e','',3,'burn'],
+ ['mole','Sump Crawler','mutant','burrow',52,86,10,1,34,1.8,14,'#ab6f50','bleed',2],
+ ['sac','Acid Crop','mutant','spit',39,58,6,0,270,3,15,'#98aa58','poison',1,'poison'],
+ ['moss','Lichen Host','mutant','regen',81,52,10,1,32,1.6,16,'#83985d','poison',3,'poison'],
+ ['mite','Wire Mite','mutant','swarm',12,99,4,0,24,.95,8,'#ce8a72','',0],
+ ['stag','Split Stag','mutant','charge',118,79,16,2,38,2.3,20,'#bb815d','bleed',4],
+ ['rat','Drain Rat','mutant','pack',18,91,5,0,26,1.3,9,'#c5907c','',0],
+ ['ox','Foundry Bull','mutant','charge',390,65,24,6,47,3,27,'#985248','burn',7,'burn'],
+ ['ragman','Scrapper','human','rush',29,75,8,1,31,1.4,13,'#ba9370','',0],
+ ['robber','River Bandit','human','gun',36,59,6,0,270,2.35,13,'#b58454','',0],
+ ['raider','Door Kicker','human','flank',56,72,5,1,182,2.6,14,'#cd754a','',2],
+ ['contractor','Contract Guard','human','gun',91,51,9,5,335,1.8,16,'#8b907b','',4],
+ ['spotter','Watchtower Eye','human','snipe',40,61,19,0,560,4.8,13,'#c1a480','bleed',3],
+ ['riot','Barrier Police','human','shield',104,49,11,4,34,1.8,17,'#778991','',2],
+ ['ranger','Rogue Ranger','human','gun',54,89,8,2,310,1.95,13,'#919563','',1],
+ ['lobber','Fire Crew','human','grenade',72,52,13,2,340,4.5,15,'#b28d40','burn',4,'burn'],
+ ['scout','Street Runner','human','gun',28,93,5,0,205,2.65,12,'#c48e58','',0],
+ ['lieutenant','Block Captain','human','flank',330,64,8,7,280,1.9,20,'#b9a574','shock',8,'shock'],
+ ['wisp','Gaslight','anomaly','swarm',21,83,5,0,26,1.2,10,'#aec0a5','burn',0,'burn'],
+ ['spark','Arc Husk','anomaly','spit',36,70,6,0,236,2.8,12,'#82c9d1','shock',1,'shock'],
+ ['foldling','Fold Walker','anomaly','distort',73,61,10,2,38,2,17,'#ae9dbf','shock',3,'shock'],
+ ['bloom','Pollen Lung','anomaly','spread',51,64,6,1,36,3,15,'#bac668','poison',2,'poison'],
+ ['shade','Cold Shadow','anomaly','burrow',34,90,8,0,33,1.8,12,'#a998bb','',0],
+ ['ball','Ball Lightning','anomaly','charge',113,82,12,3,40,2.6,19,'#81b8dc','shock',5,'shock'],
+ ['heart','Spent Core','anomaly','regen',360,48,18,4,46,2.5,24,'#b1bb84','poison',8,'poison'],
+ ['engine','The Superintendent','mutant','tank',1800,64,21,4,50,3,33,'#cf7140','burn',0,'burn','quake'],
+ ['mayor','Acting Mayor','human','gun',1470,63,9,5,370,2.8,24,'#db995d','bleed',0,'bleed','salvo'],
+ ['nest','The Nursery','mutant','regen',1950,55,17,3,44,3.6,32,'#adbf54','poison',0,'poison','brood'],
+ ['prism','Index Zero','anomaly','distort',1600,77,12,3,320,3,27,'#94d9d1','shock',0,'shock','nova'],
+ ['major','Major Orel','human','snipe',1720,67,26,7,515,4.3,23,'#e3b961','burn',0,'burn','beam']
+].map(([id,name,faction,behavior,hp,speed,damage,armor,range,delay,radius,color,status,min,resist,boss]) =>
+ ({id,name,faction,behavior,hp,speed,damage,armor,range,delay,radius,color,status,min,...(resist?{resist}:{}),...(boss?{boss}:{})}))
+

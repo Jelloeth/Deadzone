@@ -1,0 +1,76 @@
+import { mkdirSync } from "node:fs";
+mkdirSync("tests/captures", { recursive: true });
+import { chromium } from "playwright";
+import { pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({ channel: "msedge", headless: true });
+try {
+  const p = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  p.setDefaultTimeout(3500);
+  let errors = [];
+  p.on("pageerror", (e) => {
+    console.log(e);
+    errors.push(e);
+  });
+  let url = pathToFileURL("Dead Sector.html").href;
+  await p.goto(url);
+  let click = (text) =>
+      p.getByRole("button", { name: text, exact: true }).click(),
+    key = (k) => p.keyboard.press(k);
+  await p.screenshot({ path: "tests/captures/home.png" });
+  await click("Loadout");
+  await p.locator(".scroll button").first().click();
+  await p.screenshot({ path: "tests/captures/load.png" });
+  await click("Market");
+  await p.locator(".trio section:nth-child(2) .row").first().click();
+  await p.getByText(/^Buy •/).click();
+  await p.locator(".scroll .row").first().click();
+  await p.getByText(/^Sell •/).click();
+  await click("Hideout");
+  await click("Controls");
+  await click("Deployment");
+  await click("Deploy →");
+  await p.waitForTimeout(1100);
+  await p.screenshot({ path: "tests/captures/game.png" });
+  await p.keyboard.down("d");
+  await p.waitForTimeout(330);
+  await p.keyboard.up("d");
+  await key("e");
+  await p.getByText("Take all / E").waitFor();
+  await key("e");
+  await key("Tab");
+  await p.screenshot({ path: "tests/captures/bag.png" });
+  await key("Escape");
+  await key("Space");
+  await key("Escape");
+  await click("Abandon");
+  await click("Confirm loss");
+  await click("Return to hideout");
+  await p.reload();
+  await click("Loadout");
+  await p.locator(".row").first().click();
+  await p.getByText(/^Repair •/).click();
+  await p.reload();
+  assert.match(await p.locator("footer").innerText(), /1 SORTIES/);
+  await p.goto(url + "#editor");
+  await click("Duplicate");
+  let source = await p.locator("textarea").inputValue();
+  await p.locator("textarea").fill("{}");
+  await click("Validate & keep");
+  assert.ok(await p.locator("#errors").innerText());
+  await p.locator("textarea").fill(source);
+  await click("Validate & keep");
+  console.log(await p.locator("#errors").innerText());
+  let downloaded = p.waitForEvent("download");
+  await click("Export JSON");
+  let file = await downloaded;
+  await p.locator("input").setInputFiles(await file.path());
+  await click("Apply");
+  await click("Sandbox →");
+  await click("Add enemies");
+  await p.waitForTimeout(300);
+  assert.equal(errors.length, 0);
+  console.log("Browser passed");
+} finally {
+  await browser.close();
+}
